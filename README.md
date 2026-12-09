@@ -1,6 +1,11 @@
-# 🏛️ Themis AI
+# 🏛️ Themis AI — plataforma local de governança de IA e privacidade sob a LGPD, da detecção de PII ao RIPD e ao relatório de segurança de modelos
 
 ### Python · FastAPI · Streamlit · LGPD · AI Governance · Privacy Engineering
+
+[![tests](https://github.com/Yuri-Fernando/ThemisAI/actions/workflows/tests.yml/badge.svg)](https://github.com/Yuri-Fernando/ThemisAI/actions/workflows/tests.yml)
+![testes](https://img.shields.io/badge/testes-523-0a8a0a)
+![cobertura](https://img.shields.io/badge/cobertura-96%25-2a78d6)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v0.6.0%20%2B%20unreleased-4a5563) ![license](https://img.shields.io/badge/license-n%C3%A3o%20definida-4a5563)
 
 ## Status
 
@@ -30,6 +35,25 @@ privacidade diferencial, verificação formal).
 > justiça algorítmica" do que o nome original, mantendo a mesma linha
 > mitológica grega (Athena → Têmis). Discussão completa (opções
 > consideradas, critérios de decisão, execução) em [NAMING.md](NAMING.md).
+
+---
+
+## 🧭 Origem do Projeto
+
+O ponto de partida foi uma vaga pública de P&D em Governança de Dados e IA. Um brainstorm inicial
+expandiu o projeto para 40 capacidades em 18 camadas, incluindo itens de pesquisa de fronteira. A
+decisão registrada em [`docs/decisions/0001-scope-v1.md`](docs/decisions/0001-scope-v1.md) definiu
+como transformar isso em engenharia honesta:
+
+1. o **V1** (10 módulos: Policy Engine, PII Detection, Prompt Security, Explainability, Trust
+   Score, Audit Logs, Regulatory RAG, RIPD Engine, Governance Copilot, Dashboard) seria
+   implementado com código, testes automatizados e notebook de dev-log por módulo;
+2. o motor de IA seria 100% local (sentence-transformers + Chroma + spaCy/regex), sem chave de
+   API;
+3. capacidades de fronteira só entrariam quando houvesse um núcleo genuinamente codificável —
+   sempre reescopadas, nunca fingindo a coisa inteira.
+
+As fases seguintes (V2 a V7) estão no Roadmap e no [CHANGELOG](CHANGELOG.md).
 
 ---
 
@@ -277,6 +301,107 @@ pelo **Conecta AI** (vertical jurídica). 31 testes. Ver
 - Revisão jurídica profissional do corpus regulatório antes de qualquer
   uso além de portfólio/demonstração.
 
+Melhorias de longo prazo e pesquisa de fronteira estão em
+[`docs/architecture/future-improvements.md`](docs/architecture/future-improvements.md),
+[`docs/architecture/v3-frontier-research.md`](docs/architecture/v3-frontier-research.md) e
+[`docs/architecture/v4-systemic-civilizational.md`](docs/architecture/v4-systemic-civilizational.md).
+
+---
+
+## 🕓 Histórico e Mudanças
+
+| Versão | Data | O que mudou |
+|---|---|---|
+| 0.1.0 | 2026-08-19 | V1 Onda 1: núcleo de módulos independentes |
+| 0.2.0 | 2026-08-20 | V1 completo: Onda 2 (RIPD Engine, Dashboard, Governance Copilot) |
+| 0.3.0 | 2026-08-20 | V2 completo: 4 ondas, 19 capacidades de AI Governance |
+| 0.4.0 | 2026-08-21 | Rebrand para Themis AI + extração real de V3/V4 (Onda 5) |
+| 0.5.0 | 2026-08-21 | Polimento de portfólio + registro de naming |
+| 0.6.0 | 2026-08-21 | V5: fecha 10 dos 15 itens de débito técnico, projeto deploy-ready |
+| Unreleased | 2026-09-10 | V6: `core/adversarial_ml` (Adversarial ML / AI Security) |
+| Unreleased | 2026-09-23 | V7: `core/legal_change_intelligence` (análise de alteração legislativa) |
+
+Detalhe completo em [CHANGELOG.md](CHANGELOG.md); cada módulo mantém também seu
+`core/<modulo>/CHANGELOG.md`.
+
+---
+
+## ▶️ Como rodar localmente
+
+```bash
+# API (Governance Copilot) + Dashboard com um único comando
+docker compose up --build
+#   API:       http://localhost:8000  (health: /health)
+#   Dashboard: http://localhost:8501
+
+# Sem Docker (Python 3.10, mesmo fluxo do CI)
+pip install -r requirements-core.txt
+pip install -r requirements-heavy.txt     # embeddings/RAG/NER/dashboard
+uvicorn core.governance_copilot:app --port 8000
+streamlit run apps/dashboard/app.py
+
+# Testes + cobertura (comando do CI)
+python -m pytest core/ apps/ -v --cov=core --cov=apps --cov=shared --cov-report=term-missing
+```
+
+| Ambiente | Como |
+|---|---|
+| Docker | `docker compose up --build` (build ainda não validado em ambiente limpo — ver Próximos Passos) |
+| Local | `requirements-core.txt` + `requirements-heavy.txt` |
+| CI | `.github/workflows/tests.yml` (Python 3.10, pytest + cobertura) |
+| Notebooks | `notebooks/00_master_pipeline.ipynb`, `notebooks/99_capstone_full_pipeline.ipynb` e um dev-log por módulo |
+
+---
+
+## 📁 Estrutura do repositório
+
+```text
+ThemisAI/
+├── core/                    # um módulo independente por capacidade (core/<modulo>/)
+│   ├── pii_detection/ · policy_engine/ · prompt_security/ · trust_score/ ...
+│   ├── ripd_engine/         # compõe os módulos em um relatório RIPD
+│   ├── governance_copilot/  # API FastAPI
+│   ├── adversarial_ml/      # V6 — Adversarial ML / AI Security
+│   └── legal_change_intelligence/   # V7 — alterações legislativas
+├── shared/schemas.py        # contratos Pydantic compartilhados
+├── apps/dashboard/          # dashboard Streamlit (+ testes)
+├── notebooks/               # pipeline mestre, capstone e dev-log por módulo
+├── status/                  # status JSON por módulo
+├── docs/architecture/ · docs/decisions/   # arquitetura e ADRs
+├── Dockerfile · docker-compose.yml
+├── requirements.txt · requirements-core.txt · requirements-heavy.txt
+└── CHANGELOG.md · ROADMAP.md · WORKLOG.md · CASE_STUDY.md · NAMING.md
+```
+
+O rascunho/brainstorm bruto e as notas de trabalho não são versionados na branch pública.
+
+---
+
+## 📚 Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [CASE_STUDY.md](CASE_STUDY.md) | estudo de caso do projeto |
+| [CHANGELOG.md](CHANGELOG.md) | histórico mestre (Keep a Changelog + SemVer) |
+| [ROADMAP.md](ROADMAP.md) | escopo e fases |
+| [WORKLOG.md](WORKLOG.md) | registro de trabalho |
+| [NAMING.md](NAMING.md) | origem do nome Themis AI |
+| [`docs/decisions/`](docs/decisions/) | ADRs (escopo do V1, Legal Change Intelligence) |
+| [`docs/architecture/`](docs/architecture/) | melhorias futuras e pesquisa de fronteira |
+
+---
+
+## ⚠️ Limitações
+
+- Deploy público ainda não feito; o build Docker não foi validado em ambiente limpo;
+- Autenticação/CORS precisam ser configurados antes de qualquer exposição pública;
+- Itens de débito técnico que exigem infraestrutura externa (ancoragem de hash, OCR) seguem
+  abertos;
+- O corpus regulatório é uma paráfrase ilustrativa da LGPD, sem revisão jurídica profissional;
+- Capacidades de fronteira (verificação formal, causal fairness etc.) foram reescopadas para o
+  núcleo codificável, não para a pesquisa inteira;
+- Não há arquivo de licença no repositório.
+
 ---
 
 ## Status
@@ -301,7 +426,7 @@ desenvolvimento, não concluído.
 
 ---
 
-## 🔗 Projetos que consomem o Themis
+## 🔗 Projetos Relacionados — quem consome o Themis
 
 O Themis é a **plataforma central de AI Governance + AI Security + Adversarial
 ML** de um portfólio. O motor de `core/adversarial_ml/`
@@ -330,6 +455,12 @@ de uso abaixo, e o relatório alimenta o *production robustness gate* do
 **Yuri Fernando Dubbern**
 
 Engenharia Elétrica · Ciência da Computação · Inteligência Artificial ·
-Data Science · Automação · Sistemas Embarcados · Pesquisa e Desenvolvimento
+Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 [LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
+
+---
+
+## Licença
+
+Sem licença definida no repositório; todos os direitos reservados ao autor.
