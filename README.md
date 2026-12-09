@@ -5,7 +5,7 @@
 [![tests](https://github.com/Yuri-Fernando/ThemisAI/actions/workflows/tests.yml/badge.svg)](https://github.com/Yuri-Fernando/ThemisAI/actions/workflows/tests.yml)
 ![testes](https://img.shields.io/badge/testes-523-0a8a0a)
 ![cobertura](https://img.shields.io/badge/cobertura-96%25-2a78d6)
-![versão](https://img.shields.io/badge/vers%C3%A3o-v0.6.0%20%2B%20unreleased-4a5563) ![license](https://img.shields.io/badge/license-n%C3%A3o%20definida-4a5563)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v0.6.0%20%2B%20unreleased-4a5563) ![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ## Status
 
@@ -463,4 +463,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Sem licença definida no repositório; todos os direitos reservados ao autor.
+MIT — ver [LICENSE](LICENSE).
