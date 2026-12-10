@@ -88,32 +88,60 @@ As fases seguintes (V2 a V7) estão no Roadmap e no [CHANGELOG](CHANGELOG.md).
 
 ## 🏗️ Arquitetura
 
-```text
-Entrada (texto/documento de projeto de IA)
-   ↓
-PII Detection · Prompt Security · Sensitive Data Scanner
-   ↓
-Policy Engine (regras declarativas LGPD) · Constitutional AI
-   ↓
-Trust Score · Explainability · Fairness Audit · Causal Fairness
-   ↓
-RIPD Engine (compõe os módulos acima em um relatório único)
-   ↓
-Governance Copilot (API FastAPI: auth, autorização real, métricas, auditoria)
-   ↓
-Dashboard (Streamlit) / integração externa
+**Pipeline de governança (texto ou documento de projeto de IA)**
 
-Entrada (modelo de decisão automatizada + dados de teste)
-   ↓
-Adversarial ML  (core/adversarial_ml/)
-   ├─ ataques: FGSM · PGD · model extraction · data poisoning
-   ├─ defesas: adversarial training · feature squeezing · detecção
-   └─ robustez: curva ε×acurácia · min. perturbation budget · risco
-   ↓
-MODEL SECURITY REPORT  (+ seção de LLM security via prompt_security/red_team_lab)
-   ↓
-gate de MLOps (ex.: production robustness gate do Argus)
+```mermaid
+flowchart TB
+    in1["Entrada<br/>texto / documento de projeto de IA"]
+    subgraph det["Detecção"]
+        pii["PII Detection"]
+        ps["Prompt Security"]
+        sds["Sensitive Data Scanner"]
+    end
+    subgraph pol["Políticas"]
+        pe["Policy Engine (LGPD)"]
+        cai["Constitutional AI"]
+    end
+    subgraph conf["Confiança e equidade"]
+        ts["Trust Score"]
+        ex["Explainability"]
+        fa["Fairness Audit"]
+        cf["Causal Fairness"]
+    end
+    in1 --> det --> pol --> conf
+    conf --> ripd["RIPD Engine<br/>relatório único"]
+    ripd --> gc["Governance Copilot<br/>API FastAPI"]
+    gc --> dash["Dashboard Streamlit<br/>ou integração externa"]
 ```
+
+| Componente | Papel |
+|---|---|
+| Policy Engine | regras declarativas LGPD |
+| RIPD Engine | compõe os módulos acima em um relatório único |
+| Governance Copilot | API FastAPI: auth, autorização real, métricas, auditoria |
+
+**Pipeline de segurança de modelos (Adversarial ML)**
+
+```mermaid
+flowchart TB
+    in2["Entrada<br/>modelo de decisão + dados de teste"]
+    subgraph adv["Adversarial ML (core/adversarial_ml/)"]
+        atk["Ataques"]
+        dfs["Defesas"]
+        rob["Robustez"]
+    end
+    in2 --> adv
+    adv --> rep["MODEL SECURITY REPORT"]
+    rep --> gate["Gate de MLOps"]
+```
+
+| Etapa | Detalhe |
+|---|---|
+| Ataques | FGSM · PGD · model extraction · data poisoning |
+| Defesas | adversarial training · feature squeezing · detecção |
+| Robustez | curva ε×acurácia · min. perturbation budget · risco |
+| Model Security Report | inclui seção de LLM security via `prompt_security/red_team_lab` |
+| Gate de MLOps | ex.: production robustness gate do Argus |
 
 Cada camada é um módulo independente (`core/<modulo>/`), com contrato
 Pydantic compartilhado em `shared/schemas.py` — nenhum módulo reimplementa
@@ -160,20 +188,21 @@ lógica de outro.
 
 ## 🧪 Desenvolvimento Experimental
 
-```text
-Conceito (núcleo de compliance LGPD)
-   ↓
-Protótipo (10 módulos, motor local determinístico)
-   ↓
-Experimentação (expansão para 19 capacidades de AI Governance)
-   ↓
-Validação (extração real de capacidades de fronteira — verificação formal,
-           causal fairness, red-teaming — sempre honestamente reescopadas)
-   ↓
-Implementação (API real com autenticação, autorização, observabilidade)
-   ↓
-Evolução (débito técnico priorizado e fechado com achados reais)
+```mermaid
+flowchart TB
+    c1["Conceito<br/>núcleo de compliance LGPD"] --> c2["Protótipo<br/>10 módulos, motor local"]
+    c2 --> c3["Experimentação<br/>19 capacidades de AI Governance"]
+    c3 --> c4["Validação<br/>capacidades de fronteira"]
+    c4 --> c5["Implementação<br/>API real"]
+    c5 --> c6["Evolução<br/>débito técnico fechado"]
 ```
+
+| Fase | Detalhe |
+|---|---|
+| Protótipo | 10 módulos, motor local determinístico |
+| Validação | extração real de capacidades de fronteira (verificação formal, causal fairness, red-teaming), sempre honestamente reescopadas |
+| Implementação | API real com autenticação, autorização e observabilidade |
+| Evolução | débito técnico priorizado e fechado com achados reais |
 
 Três achados reais que aconteceram durante o desenvolvimento (não
 plantados): um harness de red-teaming mediu a taxa de detecção real do
@@ -227,16 +256,12 @@ numpy · networkx
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-Projeto de portfólio
-   ↓
-Plataforma local de governança de IA
-   ↓
-API pública documentada
-   ↓
-Integração com ferramentas de MLOps/compliance existentes
-   ↓
-Produto de governança de IA para empresas reguladas
+```mermaid
+flowchart LR
+    v1["Projeto de portfólio"] --> v2["Plataforma local de<br/>governança de IA"]
+    v2 --> v3["API pública documentada"]
+    v3 --> v4["Integração com MLOps<br/>e compliance existentes"]
+    v4 --> v5["Produto para empresas<br/>reguladas"]
 ```
 
 ---
