@@ -95,28 +95,21 @@ flowchart TB
     in1["Entrada<br/>texto / documento de projeto de IA"]
     subgraph det["Detecção"]
         direction LR
-        pii["PII Detection"]
-        ps["Prompt Security"]
-        sds["Sensitive Data Scanner"]
+        pii["PII Detection"] ~~~ ps["Prompt Security"] ~~~ sds["Sensitive Data Scanner"]
     end
     subgraph pol["Políticas"]
         direction LR
-        pe["Policy Engine (LGPD)"]
-        cai["Constitutional AI"]
+        pe["Policy Engine (LGPD)"] ~~~ cai["Constitutional AI"]
     end
     subgraph conf["Confiança e equidade"]
         direction LR
-        ts["Trust Score"]
-        ex["Explainability"]
-        fa["Fairness Audit"]
-        cf["Causal Fairness"]
+        ts["Trust Score"] ~~~ ex["Explainability"] ~~~ fa["Fairness Audit"] ~~~ cf["Causal Fairness"]
     end
-    in1 --> det
-    det --> pol
-    pol --> conf
-    conf --> ripd["RIPD Engine<br/>relatório único"]
-    ripd --> gc["Governance Copilot<br/>API FastAPI"]
-    gc --> dash["Dashboard Streamlit<br/>ou integração externa"]
+    subgraph sai["Saída"]
+        direction LR
+        ripd["RIPD Engine<br/>relatório único"] --> gc["Governance Copilot<br/>API FastAPI"] --> dash["Dashboard Streamlit<br/>ou integração externa"]
+    end
+    in1 --> det --> pol --> conf --> sai
 ```
 
 | Componente | Papel |
@@ -132,9 +125,7 @@ flowchart TB
     in2["Entrada<br/>modelo de decisão + dados de teste"]
     subgraph adv["Adversarial ML (core/adversarial_ml/)"]
         direction LR
-        atk["Ataques"]
-        dfs["Defesas"]
-        rob["Robustez"]
+        atk["Ataques"] ~~~ dfs["Defesas"] ~~~ rob["Robustez"]
     end
     in2 --> adv
     adv --> rep["MODEL SECURITY REPORT"]
@@ -384,20 +375,20 @@ python -m pytest core/ apps/ -v --cov=core --cov=apps --cov=shared --cov-report=
 
 ```text
 ThemisAI/
-├── core/                   # um módulo independente por capacidade
+├── core/                           # um módulo independente por capacidade
 │   ├── pii_detection/ · policy_engine/ · prompt_security/ · trust_score/ · …
-│   ├── ripd_engine/        # compõe os módulos em um relatório RIPD
-│   ├── governance_copilot/ # API FastAPI
-│   ├── adversarial_ml/     # V6: Adversarial ML e AI Security
+│   ├── ripd_engine/                # compõe os módulos em um relatório RIPD
+│   ├── governance_copilot/         # API FastAPI
+│   ├── adversarial_ml/             # V6: Adversarial ML e AI Security
 │   └── legal_change_intelligence/  # V7: alterações legislativas
-├── shared/                 # schemas.py: contratos Pydantic compartilhados
-├── apps/dashboard/         # dashboard Streamlit e testes
-├── notebooks/              # pipeline mestre, capstone e dev-log por módulo
-├── status/                 # status JSON por módulo
-├── docs/                   # architecture/ e decisions/ (ADRs)
-├── .github/workflows/      # CI
-├── requirements*.txt       # completo, core e heavy
-└── Dockerfile · docker-compose.yml · CHANGELOG.md · ROADMAP.md · WORKLOG.md · CASE_STUDY.md · NAMING.md
+├── shared/                         # schemas.py: contratos Pydantic compartilhados
+├── apps/dashboard/                 # dashboard Streamlit e testes
+├── notebooks/                      # pipeline mestre, capstone e dev-log por módulo
+├── status/                         # status JSON por módulo
+├── docs/                           # architecture/ e decisions/ (ADRs)
+├── .github/workflows/              # CI
+├── requirements*.txt               # completo, core e heavy
+└── Dockerfile · docker-compose.yml · CHANGELOG.md · ROADMAP.md · CASE_STUDY.md · LICENSE
 ```
 
 Não versionado (ver [`.gitignore`](.gitignore)): `.env`, índices vetoriais (`*.faiss`, `*.index`), caches, ambientes virtuais e as notas de trabalho do autor.
