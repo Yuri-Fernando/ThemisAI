@@ -94,21 +94,26 @@ As fases seguintes (V2 a V7) estão no Roadmap e no [CHANGELOG](CHANGELOG.md).
 flowchart TB
     in1["Entrada<br/>texto / documento de projeto de IA"]
     subgraph det["Detecção"]
+        direction LR
         pii["PII Detection"]
         ps["Prompt Security"]
         sds["Sensitive Data Scanner"]
     end
     subgraph pol["Políticas"]
+        direction LR
         pe["Policy Engine (LGPD)"]
         cai["Constitutional AI"]
     end
     subgraph conf["Confiança e equidade"]
+        direction LR
         ts["Trust Score"]
         ex["Explainability"]
         fa["Fairness Audit"]
         cf["Causal Fairness"]
     end
-    in1 --> det --> pol --> conf
+    in1 --> det
+    det --> pol
+    pol --> conf
     conf --> ripd["RIPD Engine<br/>relatório único"]
     ripd --> gc["Governance Copilot<br/>API FastAPI"]
     gc --> dash["Dashboard Streamlit<br/>ou integração externa"]
@@ -126,6 +131,7 @@ flowchart TB
 flowchart TB
     in2["Entrada<br/>modelo de decisão + dados de teste"]
     subgraph adv["Adversarial ML (core/adversarial_ml/)"]
+        direction LR
         atk["Ataques"]
         dfs["Defesas"]
         rob["Robustez"]
@@ -189,12 +195,8 @@ lógica de outro.
 ## 🧪 Desenvolvimento Experimental
 
 ```mermaid
-flowchart TB
-    c1["Conceito<br/>núcleo de compliance LGPD"] --> c2["Protótipo<br/>10 módulos, motor local"]
-    c2 --> c3["Experimentação<br/>19 capacidades de AI Governance"]
-    c3 --> c4["Validação<br/>capacidades de fronteira"]
-    c4 --> c5["Implementação<br/>API real"]
-    c5 --> c6["Evolução<br/>débito técnico fechado"]
+flowchart LR
+    c1["Conceito<br/>núcleo de compliance LGPD"] --> c2["Protótipo<br/>10 módulos, motor local"] --> c3["Experimentação<br/>19 capacidades de AI Governance"] --> c4["Validação<br/>capacidades de fronteira"] --> c5["Implementação<br/>API real"] --> c6["Evolução<br/>débito técnico fechado"]
 ```
 
 | Fase | Detalhe |
@@ -382,23 +384,23 @@ python -m pytest core/ apps/ -v --cov=core --cov=apps --cov=shared --cov-report=
 
 ```text
 ThemisAI/
-├── core/                    # um módulo independente por capacidade (core/<modulo>/)
-│   ├── pii_detection/ · policy_engine/ · prompt_security/ · trust_score/ ...
-│   ├── ripd_engine/         # compõe os módulos em um relatório RIPD
-│   ├── governance_copilot/  # API FastAPI
-│   ├── adversarial_ml/      # V6 — Adversarial ML / AI Security
-│   └── legal_change_intelligence/   # V7 — alterações legislativas
-├── shared/schemas.py        # contratos Pydantic compartilhados
-├── apps/dashboard/          # dashboard Streamlit (+ testes)
-├── notebooks/               # pipeline mestre, capstone e dev-log por módulo
-├── status/                  # status JSON por módulo
-├── docs/architecture/ · docs/decisions/   # arquitetura e ADRs
-├── Dockerfile · docker-compose.yml
-├── requirements.txt · requirements-core.txt · requirements-heavy.txt
-└── CHANGELOG.md · ROADMAP.md · WORKLOG.md · CASE_STUDY.md · NAMING.md
+├── core/                   # um módulo independente por capacidade
+│   ├── pii_detection/ · policy_engine/ · prompt_security/ · trust_score/ · …
+│   ├── ripd_engine/        # compõe os módulos em um relatório RIPD
+│   ├── governance_copilot/ # API FastAPI
+│   ├── adversarial_ml/     # V6: Adversarial ML e AI Security
+│   └── legal_change_intelligence/  # V7: alterações legislativas
+├── shared/                 # schemas.py: contratos Pydantic compartilhados
+├── apps/dashboard/         # dashboard Streamlit e testes
+├── notebooks/              # pipeline mestre, capstone e dev-log por módulo
+├── status/                 # status JSON por módulo
+├── docs/                   # architecture/ e decisions/ (ADRs)
+├── .github/workflows/      # CI
+├── requirements*.txt       # completo, core e heavy
+└── Dockerfile · docker-compose.yml · CHANGELOG.md · ROADMAP.md · WORKLOG.md · CASE_STUDY.md · NAMING.md
 ```
 
-O rascunho/brainstorm bruto e as notas de trabalho não são versionados na branch pública.
+Não versionado (ver [`.gitignore`](.gitignore)): `.env`, índices vetoriais (`*.faiss`, `*.index`), caches, ambientes virtuais e as notas de trabalho do autor.
 
 ---
 
